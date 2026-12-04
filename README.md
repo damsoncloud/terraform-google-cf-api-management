@@ -47,7 +47,6 @@ module "api_management" {
 
   vpc_service_controls = {
     perimeter_name = module.vpc_service_controls.perimeter_name
-    mode           = "enforced"
   }
 
   gemini_api_keys = {
@@ -114,7 +113,7 @@ value is written as a new secret version only when its `encrypted_secret_data_ve
 | sres\_group\_suffix | Suffix of the common environment's SREs group (`gcp-<common short name>-<suffix>`), encrypting the values of the API keys' secrets. | `string` | `"sres"` | no |
 | tf\_bootstrap\_email | Email of the `tf-bootstrap` service account applying the module, e.g. the `tf_bootstrap_email` output of cf-bootstrap, decrypting the KMS-encrypted values of the API keys' secrets. | `string` | n/a | yes |
 | tf\_plan\_email | Email of the `tf-plan` service account planning the module, e.g. the `tf_plan_email` output of cf-bootstrap, decrypting the KMS-encrypted values and reading the API keys' key strings and secrets when planning. | `string` | n/a | yes |
-| vpc\_service\_controls | The VPC Service Controls perimeter around the hub project, to which the ingress rules of the API keys' accessors from outside it are added; not added when null:   `perimeter_name`, the perimeter's resource name, e.g. the `perimeter_name` output of cf-organization's vpc-service-controls submodule;   `mode`, the submodule's mode: the rules are added to the dry-run configuration, and to the enforced one too when `enforced`. | ```object({ perimeter_name = string mode = optional(string, "dry_run") })``` | `null` | no |
+| vpc\_service\_controls | The VPC Service Controls perimeter around the hub project, to which the ingress rules of the API keys' accessors from outside it are added; not added when null:   `perimeter_name`, the perimeter's resource name, e.g. the `perimeter_name` output of cf-organization's vpc-service-controls submodule. The rules are added to both the enforced and the dry-run configuration, whatever the submodule's mode. | ```object({ perimeter_name = string })``` | `null` | no |
 
 ## Outputs
 

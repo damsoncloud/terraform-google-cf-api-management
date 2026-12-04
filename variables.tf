@@ -208,22 +208,16 @@ variable "api_keys_secrets" {
 variable "vpc_service_controls" {
   description = <<-EOT
   The VPC Service Controls perimeter around the hub project, to which the ingress rules of the API keys' accessors from outside it are added; not added when null:
-    `perimeter_name`, the perimeter's resource name, e.g. the `perimeter_name` output of cf-organization's vpc-service-controls submodule;
-    `mode`, the submodule's mode: the rules are added to the dry-run configuration, and to the enforced one too when `enforced`.
+    `perimeter_name`, the perimeter's resource name, e.g. the `perimeter_name` output of cf-organization's vpc-service-controls submodule.
+  The rules are added to both the enforced and the dry-run configuration, whatever the submodule's mode.
   EOT
   type = object({
     perimeter_name = string
-    mode           = optional(string, "dry_run")
   })
   default = null
 
   validation {
     condition     = var.vpc_service_controls == null || can(regex("^accessPolicies/[0-9]+/servicePerimeters/[A-Za-z0-9_]+$", var.vpc_service_controls.perimeter_name))
     error_message = "The perimeter_name must be `accessPolicies/<id>/servicePerimeters/<name>`."
-  }
-
-  validation {
-    condition     = var.vpc_service_controls == null || contains(["dry_run", "enforced"], try(var.vpc_service_controls.mode, ""))
-    error_message = "The mode must be dry_run or enforced."
   }
 }
