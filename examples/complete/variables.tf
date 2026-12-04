@@ -14,7 +14,7 @@ variable "billing_account" {
 }
 
 variable "mode" {
-  description = "Mode of the perimeter, including the ingress rules of the API keys' accessors: `dry_run` first, then `enforced`."
+  description = "Mode of the perimeter: `dry_run` first, then `enforced`."
   type        = string
   default     = "dry_run"
 }

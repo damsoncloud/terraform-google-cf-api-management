@@ -1,6 +1,5 @@
 locals {
-  perimeter_enabled  = var.vpc_service_controls != null
-  perimeter_enforced = local.perimeter_enabled && try(var.vpc_service_controls.mode, null) == "enforced"
+  perimeter_enabled = var.vpc_service_controls != null
 
   secret_accessors = sort(distinct([for accessor in values(merge(local.gemini_api_key_accessors, local.api_keys_secret_accessors)) : "serviceAccount:${accessor.email}"]))
 
@@ -26,7 +25,7 @@ locals {
 }
 
 resource "google_access_context_manager_service_perimeter_ingress_policy" "rules" {
-  for_each = local.perimeter_enforced ? local.perimeter_ingress_rules : {}
+  for_each = local.perimeter_ingress_rules
 
   perimeter = var.vpc_service_controls.perimeter_name
   title     = each.key

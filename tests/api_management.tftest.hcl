@@ -365,7 +365,7 @@ run "no_perimeter" {
   }
 }
 
-run "perimeter_dry_run" {
+run "perimeter" {
   variables {
     vpc_service_controls = {
       perimeter_name = "accessPolicies/555555555555/servicePerimeters/cloud_foundations_production"
@@ -374,13 +374,13 @@ run "perimeter_dry_run" {
 
   assert {
     condition = (
-      length(google_access_context_manager_service_perimeter_ingress_policy.rules) == 0 &&
+      keys(google_access_context_manager_service_perimeter_ingress_policy.rules) == keys(google_access_context_manager_service_perimeter_dry_run_ingress_policy.rules) &&
       toset(keys(google_access_context_manager_service_perimeter_dry_run_ingress_policy.rules)) == toset([
         "API keys accessors impersonating the API keys manager",
         "API keys manager reading the development secrets",
       ])
     )
-    error_message = "Only the dry-run configuration must get the rules, without the secrets accessors' rule when there are none."
+    error_message = "Both configurations must get the rules, without the secrets accessors' rule when there are none."
   }
 
   assert {
@@ -395,11 +395,10 @@ run "perimeter_dry_run" {
   }
 }
 
-run "perimeter_enforced" {
+run "perimeter_secrets_accessors" {
   variables {
     vpc_service_controls = {
       perimeter_name = "accessPolicies/555555555555/servicePerimeters/cloud_foundations_production"
-      mode           = "enforced"
     }
     gemini_api_keys = {
       chatbot = {
@@ -429,7 +428,7 @@ run "perimeter_enforced" {
       ]) &&
       google_access_context_manager_service_perimeter_ingress_policy.rules["API keys secrets accessors"].ingress_to[0].operations[0].service_name == "secretmanager.googleapis.com"
     )
-    error_message = "Both configurations must get the rules when enforced, with each secrets accessor once."
+    error_message = "Both configurations must get the rules, with each secrets accessor once."
   }
 }
 
@@ -439,7 +438,6 @@ run "invalid_perimeter" {
   variables {
     vpc_service_controls = {
       perimeter_name = "cloud_foundations_production"
-      mode           = "strict"
     }
   }
 

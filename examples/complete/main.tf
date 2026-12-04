@@ -114,6 +114,5 @@ module "api_management" {
 
   vpc_service_controls = {
     perimeter_name = module.vpc_service_controls.perimeter_name
-    mode           = var.mode
   }
 }
