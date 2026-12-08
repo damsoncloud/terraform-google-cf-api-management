@@ -15,7 +15,7 @@ module "hierarchy" {
 
 module "bootstrap" {
   source  = "damsoncloud/cf-bootstrap/google"
-  version = "0.8.0"
+  version = "0.9.0"
 
   organization_id = var.organization_id
   folders         = module.hierarchy.folders
@@ -24,7 +24,7 @@ module "bootstrap" {
 
 module "organization" {
   source  = "damsoncloud/cf-organization/google"
-  version = "0.6.1"
+  version = "0.7.0"
 
   organization_id     = var.organization_id
   domain              = var.domain
